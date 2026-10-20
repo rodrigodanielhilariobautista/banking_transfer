@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: banking-demo
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: sample
+      POSTGRES_DB: banking_demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./database/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql
+      - ./database/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql
+
+  api:
+    build: .
+    container_name: banking-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=banking_demo;Username=user;Password=sample"
+    ports:
+      - "5122:8080"
+    depends_on:
+      - postgres
